@@ -1,0 +1,2492 @@
+Abschlussprojekt
+
+Staatlich geprüften Techniker für Elektrotechnik Schwerpunkt: Informationstechnik
+
+<span id="early-forest-fire-detection-in-less-than-30-minutes"></span>
+= Early Forest Fire Detection in Less Than 30 Minutes =
+
+'''Hussein Daj'''
+
+<span id="abstract"></span>
+=== Abstract ===
+
+This graduation project aims to solve the problems faced by firefighters when fighting forest fires, which can grow quickly and unpredictably due to various factors. One major issue is that there isn't a good way to share important information quickly in forest areas. The project suggests a new solution using special detectors that use the Helium LoRa network to send data to fix this. The detectors have CubeCell-dev boards, LoRa modules, and BME680 Gas sensors that measure humidity, temperature, and gas emissions. The data is sent to Node-RED through the Helium network using MQTT Protocol and stored in an SQL Database. By noticing smoke and gas from wildfires early on, my project can detect fires very early, in less than 30 minutes. This gives firefighters more time to stop fires before they get too spread.
+
+<span id="table-of-contents"></span>
+=== Table of Contents ===
+
+[[#_Toc134119670|Figure 1 Fire/SOS alarm use case diagram [[#_Toc134119670|8]]]]
+
+[[#_Toc134119671|Figure 2 Platform use case diagram. [[#_Toc134119671|9]]]]
+
+[https://mhk2-my.sharepoint.com/personal/dh_08531_schueler_mhk-kl_de/Documents/Early%20forest%20fire%20Detection%20less%20than%2030%20minutes%20(1).docx#_Toc134119672 Figure 3 CubeCell – Dev-Board [[#_Toc134119672|11]]]
+
+[https://mhk2-my.sharepoint.com/personal/dh_08531_schueler_mhk-kl_de/Documents/Early%20forest%20fire%20Detection%20less%20than%2030%20minutes%20(1).docx#_Toc134119673 Figure 4 BME680 Environmental Sensor [[#_Toc134119673|11]]]
+
+[[#_Toc134119674|Figure 5 helium LoRaWAN https://www.seeedstudio.com/SenseCAP-M1-LoRaWAN-Indoor-Gateway-EU868-p-5022.html [[#_Toc134119674|12]]]]
+
+[[#_Toc134119675|Figure 6 the percentage of active nodes displayed on the dashboard. [[#_Toc134119675|13]]]]
+
+[[#_Toc134119676|Figure 7 Fire detection messages table in platform [[#_Toc134119676|14]]]]
+
+[[#_Toc134119677|Figure 8 SOS Messages table in platform [[#_Toc134119677|15]]]]
+
+[[#_Toc134119678|Figure 9 Fire Node table in Platform [[#_Toc134119678|16]]]]
+
+[[#_Toc134119679|Figure 10 Fire /SOS Scenarios Flow Chart [[#_Toc134119679|17]]]]
+
+[[#_Toc134119680|Figure 11 Hotspots table in Platform [[#_Toc134119680|18]]]]
+
+[[#_Toc134119681|Figure 12 Zones table in Platform [[#_Toc134119681|19]]]]
+
+[[#_Toc134119682|Figure 13 supervisor table in Platform [[#_Toc134119682|20]]]]
+
+[[#_Toc134119683|Figure 14 Fire Detection or regular message table in Platform [[#_Toc134119683|21]]]]
+
+[[#_Toc134119684|Figure 15 SOS Messages table in platform [[#_Toc134119684|22]]]]
+
+[[#_Toc134119685|Figure 16 LoRaWAN End-to-End Data Flow [[#_Toc134119685|24]]]]
+
+[[#_Toc134119686|Figure 17 Central Component of a LoRaWAN Network: the Network Server [[#_Toc134119686|26]]]]
+
+[[#_Toc134119687|Figure 18 Complete Data Flow: Sensor data reaches the Application Server [[#_Toc134119687|27]]]]
+
+[[#_Toc134119688|Figure 19 Sending a10-byte data package -image sorce :Academy for LoRaWAN https://learn.semtech.com [[#_Toc134119688|28]]]]
+
+[[#_Toc134119689|Figure 20 Activating Adaptive Data Rate from Arduino IDE [[#_Toc134119689|30]]]]
+
+[[#_Toc134119690|Figure 21 Adaptive Data Rate code line [[#_Toc134119690|30]]]]
+
+[[#_Toc134119691|Figure 22 Activating Adaptive Data Rate from Helium Console [[#_Toc134119691|31]]]]
+
+[[#_Toc134119692|Figure 23 ISM bands Region and Frequencis [[#_Toc134119692|31]]]]
+
+[[#_Toc134119693|Figure 24 Choosing a Europe region for Fire node from Arduino IDE [[#_Toc134119693|32]]]]
+
+[[#_Toc134119694|Figure 25 LoRaWan region line code [[#_Toc134119694|32]]]]
+
+[https://mhk2-my.sharepoint.com/personal/dh_08531_schueler_mhk-kl_de/Documents/Early%20forest%20fire%20Detection%20less%20than%2030%20minutes%20(1).docx#_Toc134119695 Figure 26 receive windows image sorce Academy for LoRaWAN https://learn.semtech.com [[#_Toc134119695|34]]]
+
+[[#_Toc134119696|Figure 27Activating Class, A using Arduino IDE [[#_Toc134119696|35]]]]
+
+[[#_Toc134119697|Figure 28 Comparison Heatmap Kaiserslautern between the TTN and Helium network [[#_Toc134119697|36]]]]
+
+[[#_Toc134119698|Figure 29 Fire Node circuit [[#_Toc134119698|37]]]]
+
+[[#_Toc134119699|Figure 30 Create a new Organization in helium Console [[#_Toc134119699|38]]]]
+
+[[#_Toc134119700|Figure 31 Create a new Device in helium Console [[#_Toc134119700|39]]]]
+
+[[#_Toc134119701|Figure 32 adding MQTT server Details [[#_Toc134119701|39]]]]
+
+[[#_Toc134119702|Figure 33 add Function to decode payload using Cayenne LPP [[#_Toc134119702|40]]]]
+
+[[#_Toc134119703|Figure 34 Cloud Server infrastructure [[#_Toc134119703|41]]]]
+
+[[#_Toc134119704|Figure 35 Data Transfer Flow [[#_Toc134119704|41]]]]
+
+[[#_Toc134119705|Figure 36 get public IP address [[#_Toc134119705|42]]]]
+
+[[#_Toc134119706|Figure 37update MQTT connection details [[#_Toc134119706|42]]]]
+
+[[#_Toc134119707|Figure 38 open ports 1883(MQTT) and 1880(Node-RED) [[#_Toc134119707|44]]]]
+
+[[#_Toc134119708|Figure 39 user interface dashboard [[#_Toc134119708|45]]]]
+
+[[#_Toc134119709|Figure 40 Fire Node Devices Page [[#_Toc134119709|45]]]]
+
+[[#_Toc134119710|Figure 41 User interface hotspots page [[#_Toc134119710|46]]]]
+
+[[#_Toc134119711|Figure 42 user interface Zone Page [[#_Toc134119711|46]]]]
+
+[[#_Toc134119712|Figure 43 Supervisors Page [[#_Toc134119712|47]]]]
+
+[[#_Toc134119713|Figure 44 Messages Pages [[#_Toc134119713|47]]]]
+
+[[#_Toc134119714|Figure 45 SOS Messages Page [[#_Toc134119714|48]]]]
+
+[[#_Toc134119715|Figure 46 Notifications sample [[#_Toc134119715|48]]]]
+
+[[#_Toc134119716|Figure 47 entity-relationship diagram [[#_Toc134119716|52]]]]
+
+[[#_Toc134119717|Figure 48 MQTT node [[#_Toc134119717|56]]]]
+
+[[#_Toc134119718|Figure 49 MYSQL node [[#_Toc134119718|56]]]]
+
+[[#_Toc134119719|Figure 50 MAP node [[#_Toc134119719|56]]]]
+
+[[#_Toc134119720|Figure 51 Table Node [[#_Toc134119720|56]]]]
+
+[[#_Toc134119721|Figure 52 Dashboard UI widgets Node [[#_Toc134119721|57]]]]
+
+[[#_Toc134119722|Figure 53 SMS77 Node [[#_Toc134119722|57]]]]
+
+[[#_Toc134119723|Figure 54 MQTT Server node confgratios [[#_Toc134119723|58]]]]
+
+[[#_Toc134119724|Figure 55 SQL Server node confgratios [[#_Toc134119724|58]]]]
+
+[[#_Toc134119725|Figure 56 SMS77 API Key [[#_Toc134119725|59]]]]
+
+[https://mhk2-my.sharepoint.com/personal/dh_08531_schueler_mhk-kl_de/Documents/Early%20forest%20fire%20Detection%20less%20than%2030%20minutes%20(1).docx#_Toc134119726 Figure 57SMS77 node confgratios [[#_Toc134119726|59]]]
+
+[[#_Toc134119727|Figure 58 check node status nodes [[#_Toc134119727|60]]]]
+
+[[#_Toc134119728|Figure 59 MQTT to DB Block [[#_Toc134119728|61]]]]
+
+[[#_Toc134119729|Figure 60 MQTT Node [[#_Toc134119729|61]]]]
+
+[[#_Toc134119730|Figure 61 Virtual node [[#_Toc134119730|61]]]]
+
+[[#_Toc134119731|Figure 62 Split Node [[#_Toc134119731|61]]]]
+
+[[#_Toc134119732|Figure 63 function node to add Hotspots to DB [[#_Toc134119732|61]]]]
+
+[[#_Toc134119733|Figure 64 function node for regular message [[#_Toc134119733|62]]]]
+
+[[#_Toc134119734|Figure 65 function node for SOS message [[#_Toc134119734|64]]]]
+
+[[#_Toc134119735|Figure 66 function node for cotact details [[#_Toc134119735|64]]]]
+
+[[#_Toc134119736|Figure 67function node for cotact details in fire alarm [[#_Toc134119736|65]]]]
+
+[[#_Toc134119737|Figure 68 Block Data exchange between DB and sub flows [[#_Toc134119737|65]]]]
+
+[[#_Toc134119738|Figure 69 node to catch error message [[#_Toc134119738|65]]]]
+
+[[#_Toc134119739|Figure 70 fire node subflow [[#_Toc134119739|66]]]]
+
+[[#_Toc134119740|Figure 71 Block Buttons [[#_Toc134119740|67]]]]
+
+[[#_Toc134119741|Figure 72 function node to fetch all fire nodes from the database. [[#_Toc134119741|67]]]]
+
+[[#_Toc134119742|Figure 73 Block Display fire nodes from DB to table [[#_Toc134119742|67]]]]
+
+[[#_Toc134119743|Figure 74 edit fire node Block. [[#_Toc134119743|68]]]]
+
+[[#_Toc134119744|Figure 75 add new fire node Block [[#_Toc134119744|68]]]]
+
+[[#_Toc134119745|Figure 76 notifications block [[#_Toc134119745|70]]]]
+
+[[#_Toc134119746|Figure 77 input output Subflow [[#_Toc134119746|70]]]]
+
+[[#_Toc134119747|Figure 78 Zones Subflow [[#_Toc134119747|71]]]]
+
+[[#_Toc134119748|Figure 79 Block get all zones from DB [[#_Toc134119748|72]]]]
+
+[[#_Toc134119749|Figure 80 Edit Zones Block [[#_Toc134119749|73]]]]
+
+[[#_Toc134119750|Figure 81 add new Zone Block [[#_Toc134119750|73]]]]
+
+[[#_Toc134119751|Figure 82 Hotspots Subflow [[#_Toc134119751|75]]]]
+
+[[#_Toc134119752|Figure 83 Supervisors Subflow [[#_Toc134119752|76]]]]
+
+[[#_Toc134119753|Figure 84 supervisors - zones SQL relationship Diagram [[#_Toc134119753|77]]]]
+
+[https://mhk2-my.sharepoint.com/personal/dh_08531_schueler_mhk-kl_de/Documents/Early%20forest%20fire%20Detection%20less%20than%2030%20minutes%20(1).docx#_Toc134119754 Figure 85 Assigning supervisors to zones form [[#_Toc134119754|78]]]
+
+[[#_Toc134119755|Figure 86 Message Subflow [[#_Toc134119755|79]]]]
+
+[[#_Toc134119756|Figure 87 Alarm Subflow [[#_Toc134119756|81]]]]
+
+[[#_Toc134119757|Figure 88 Dashboard Subflow [[#_Toc134119757|83]]]]
+
+[[#_Toc134119758|Figure 89 Cloudflare Diagramm [[#_Toc134119758|84]]]]
+
+[[#_Toc134119759|Figure 90 create a public host name [[#_Toc134119759|84]]]]
+
+<span id="section"></span>
+=== <br />
+ ===
+
+Introduction
+
+Forest fires are a big problem around the world, causing harm to nature, property, and people. These fires can grow quickly and are hard to predict because of things like climate change, human activities, and natural processes. It's important to detect forest fires early so firefighters can stop them before they get too big and cause more damage.
+
+One problem firefighters face when fighting forest fires is that it's hard to share important information quickly in forest areas. Also, traditional ways of finding fires, like using satellites or sensors on the ground, don't always exactly locate the fires early enough. Because of this, firefighters might not have enough time to stop the fires before they spread.
+
+This graduation project aims to solve these problems by creating a new way to find forest fires within 30 minutes. The project is making a special detector system that uses the Helium Long Range (LoRa) network to send data. This network is good for places like forests because it uses low power and can send information over long distances. The detectors have CubeCell-dev boards, LoRa modules, and BME680 Gas sensors, which measure humidity, temperature, and gas from fires, like smoke.
+
+Using the Helium LoRa network, the detectors send the data they collect to Node-RED with the MQTT Protocol, so people can watch and analyze the data in real-time. The data is then stored in an SQL Database, making it easy to manage and look at later. This new way of finding forest fires early hopes to give firefighters the information and time they need to stop fires before they get out of control.
+
+In the rest of this report, we will look at current ways of finding forest fires, talk about the design and how the new detector system works, and share the results of tests and how well the system works. Also, the report will look at how this project could help with managing forest fires and what could be done in the future to make it even better.
+
+overview
+
+The importance of finding forest fires early is well-known, and many different systems and technologies have been made to help with this. This literature review wants to give an overview of the current ways of finding forest fires, their problems, and how the Helium LoRa network could help solve these problems.
+
+1. Satellite-based monitoring systems
+
+Some systems, like MODIS and VIIRS, use satellites to find forest fires all over the world. These systems look for heat and smoke from fires using remote sensing. While they can find fires over large areas and watch them constantly, they have some limitations. These include not being able to see small details, being blocked by clouds, and taking too long to find fires. This means they might not find small or new fires quickly enough.
+
+2. Ground-based sensors
+
+Sensors on the ground, like optical smoke detectors, infrared detectors, and gas sensors, can also be used to find forest fires. These sensors can tell if there is smoke, heat, or gases from fires, like carbon monoxide and methane. However, these sensors have problems with using too much power, needing maintenance, and not being able to send information very far, especially in remote forest areas with limited connectivity.
+
+3. LoRa WAN network
+
+The Helium Long Range (LoRa) network could be a good solution for the communication problems faced by forest fire detection systems. LoRa is a wireless communication technology that uses low power and can send information over long distances, which is perfect for Internet of Things (IoT) applications. The Helium LoRa network allows data to be sent over long distances with very little power use, which is great for forest fire detection systems in remote areas.
+
+'''In summary''', current ways of finding forest fires, like satellite-based monitoring and ground-based sensors, have some problems with speed, reliability, and communication. The Helium LoRa network can help solve these problems by offering a way to send information over long distances with low power use. This project wants to use the Helium LoRa network with advanced Ultra-low power technologies, like CubeCell boards and BME680 Gas sensors, to create a new way of finding forest fires within 30 minutes. This would give firefighters important information and more time to stop fires before they get out of control.
+
+Fire/SOS alarm use case diagram
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image1.png|646x401px]]
+
+<span id="_Toc134119670" class="anchor"></span>Figure 1 Fire/SOS alarm use case diagram
+
+'''Platform use case diagram.'''
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image2.png|646x697px]]
+
+<span id="_Toc134119671" class="anchor"></span>Figure 2 Platform use case diagram.
+
+<span id="system-design-and-implementation"></span>
+=== System Design and Implementation ===
+
+<span id="outlining-the-methods-and-techniques-l-used-to-collect-and-analyze-data."></span>
+==== Outlining the methods and techniques l used to collect and analyze data. ====
+
+<span id="communication-technique"></span>
+===== Communication technique =====
+
+LoRaWAN is a low-power wide-area networking (LPWAN) technology that enables the long-range transmission of small amounts of data ('''24 bytes payload in my case'''). It is designed for Internet of Things (IoT) applications that require low-cost, low-power, and long-range connectivity, such as sensor networks and smart city applications. Some key features of LoRaWAN include:
+
+Long-range coverage: LoRaWAN can transmit data over long distances, even in challenging environments such as forests.
+
+Low power consumption: LoRaWAN devices are designed to operate for extended periods of time on small batteries, making it ideal for IoT applications where power is at a premium.
+
+Robust security: LoRaWAN uses advanced encryption methods to secure data transmission and protect against unauthorized access.
+
+Low cost: LoRaWAN technology is relatively inexpensive to implement, making it a cost-effective solution for IoT applications.
+
+Flexibility: LoRaWAN can be deployed in a variety of settings and is compatible with a range of devices and sensors, making it a versatile choice for IoT projects.
+
+'''Why Helium?'''
+
+Affordable coverage: Providing low-cost and reliable coverage DC (Data Credit ) has a fixed USD cost of 0.00001$ Each DC allows a device to transmit 24 bytes payload wirelessly.
+
+Powerful integrations: Enabling secure and real-time data that can be integrated with platforms like MQTT in my project case.
+
+Helium console: is a web-based device management tool hosted by the Helium Foundation that allows developers to register, authenticate, and manage their devices on the Helium network.
+
+Easy to use: Helium LoRaWAN offers a simple and intuitive interface that makes it easy for developers to get up and running quickly with their IoT projects.
+
+<ol style="list-style-type: upper-alpha;">
+<li><p>'''Hardware:'''</p></li></ol>
+
+<blockquote>[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image3.png|272x164px]]'''1-Node CubeCell – Dev-Board (V2)''' [1]
+</blockquote>
+'''why?'''
+
+* Perfect Arduino-Compatible!
+* Based on ASR605x, those chips are already integrated with the PSoC® 4000 series MCU (ARM® Cortex® M0+ Core) and SX1262 LoRa Chip.
+* Ultra-low power design, 3.5uA in deep sleep.
+* Onboard solar energy management system can directly connect with a 5.5~7V solar panel.
+
+'''2- Sensor BME680 Environmental sensing''' [2][[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image4.png|140x123px]]
+
+The BME680 is the first gas sensor with Artificial Intelligence (AI) and integrated high-linearity and high-accuracy pressure, humidity, and temperature sensors.
+
+'''3-Gateway SenseCAP-M1''' [3]
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image5.png|646x218px]]
+
+<span id="_Toc134119674" class="anchor"></span>Figure 5 helium LoRaWAN https://www.seeedstudio.com/SenseCAP-M1-LoRaWAN-Indoor-Gateway-EU868-p-5022.html
+
+
+
+System Design and Implementation
+
+* First element is a Fire Detection '''node device''':
+
+it is LoRaWAN node Device have connected Helium Network
+
+It has three scenarios:
+
+<span id="regular-scenario"></span>
+==== regular scenario ====
+
+It measures the (temperature, humidity, barometric pressure, air resistance in Ω, isfire, battery level of node Device) every 30 minutes. Then it goes back to deep sleep
+
+(4 uA power consumption) mode and on every 4th regular cycle (120 minutes) the node is sending the sensor data as payload to Helium Network regularly.
+
+The payload size is 24 bytes.
+
+Message payload structure:
+
+{
+
+port:2, “to distinguish between different types of messages 2 regular ,1 for SOS.”
+
+temperature:22.6,
+
+Humidity:44.5,
+
+barometer:974.8,
+
+Air_resistance:29744, “Air resistance Ω”
+
+isfire: False,
+
+Battery:97 “Battery Level to %”
+
+}
+
+In this scenario, the payload transmission has not been confirmed. If the payload is not received, it will be ignored to reduce transmission time.
+
+The node status will be set to 'offline' if the last message received is older than 6 hours. Consequently, the percentage of active nodes displayed on the dashboard will decrease.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image6.png|521x238px]]
+
+<span id="_Toc134119675" class="anchor"></span>Figure 6 the percentage of active nodes displayed on the dashboard.
+
+<span id="fire-detection-scenario"></span>
+==== 2.Fire Detection scenario ====
+
+If Air resistance is less than 15000 Ω, isfire Property will be True and the node sends payload to Helium Network directly.
+
+Message payload structure:
+
+{
+
+port:2, “to distinguish between different types of messages 2 regular ,1 for SOS”
+
+temperature:22.6,
+
+Humidity:44.5,
+
+barometer:974.8,
+
+Air_resistance:29744,
+
+isfire: True,
+
+Battery:97
+
+}
+
+In this scenario, the sending of the payload has been confirmed. it will continue to try to send the payload until it receives confirmation from Helium Network that the payload has been successfully received.
+
+payload size is 24 bytes.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image7.png|646x101px]]
+
+<span id="_Toc134119676" class="anchor"></span>Figure 7 Fire detection messages table in platform
+
+<span id="sos-scenario"></span>
+==== 3.SOS scenario ====
+
+If the emergency button, also known as the SOS button, is pressed on the node The
+
+device will wake up from deep sleep and send the payload.
+
+Message payload structure:
+
+{
+
+port:1,
+
+SOS: True
+
+}
+
+Sending the payload in this scenario is also confirmed
+
+The payload size is 3 bytes .
+
+Nota Bene: Port field (FPort) to distinguish between different types of messages (2 for Fire Detection and regular scenarios,1 for SOS scenario)
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image8.png|646x108px]]
+
+<span id="_Toc134119677" class="anchor"></span>Figure 8 SOS Messages table in platform
+
+Nota Bene: SOS message will save separate in database.
+
+There is also another property for node devices.
+
+Name: Device names do not have to be unique.
+
+Longitude: Longitude and latitude are added to locate the device. (Manually by admin)
+
+Latitude: Longitude and latitude are added to locate the device. (Manually by admin)
+
+ZoneID: The zone id, in which the device is a member. A device can only be a member of one zone.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image9.png|646x78px]]
+
+<span id="_Toc134119678" class="anchor"></span>Figure 9 Fire Node table in Platform
+
+DevEUI: The DevEUI is a 64-bit globally unique Extended Unique Identifier assigned by the manufacturer, or the owner, of the end-device.
+
+In my case it will be generated automatically when a device is added to the helium console.
+
+App EUI: - 64-bit application identifier. In my case it will be generated automatically when a device is added to the helium console. (it is the same for all nodes)
+
+App Key: - 128-bit AES key, used to secure communication between device and network.
+
+Nota Bene: DevEUI,App EUI and App Key have to be added to nodes Arduino code as OTAA '''(Over-The-Air Activation)'''. Activation method parameters.
+
+OTAA parameter in Arduino code:
+
+/* OTAA para Helium */
+
+uint8_t devEui[] = {0x60, 0x81, 0xF9, 0x51, 0x06, 0x02, 0x08, 0x18 };
+
+uint8_t appEui[] = {0x60, 0x81, 0xF9, 0xCF, 0x5E, 0x73, 0x9A, 0xAF };
+
+uint8_t appKey[] = {0x0A, 0x39, 0x81, 0x01, 0xB8, 0x29, 0x03, 0x08, 0x4F, 0x27, 0x4A, 0x35, 0x97, 0x73, 0x8E, 0x51 };
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image10.png|649x909px]]
+
+<span id="_Toc134119679" class="anchor"></span>Figure 10 Fire /SOS Scenarios Flow Chart
+
+* The second element is the hotspot.
+
+Hotspots are LoRaWAN Gateways and the link between the source of data - fire node device - and the destination of data - Helium Network
+
+It has this property.
+
+name: Unique name given by the Helium Network.
+
+longitude:given by the Helium Network.
+
+latitude: given by the Helium Network.
+
+We get these properties with every message that forward it from fire node to the Helium network
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image11.png|646x370px]]
+
+<span id="_Toc134119680" class="anchor"></span>Figure 11 Hotspots table in Platform
+
+* The third element is the Zone
+
+The Zone in which fire node devices are located
+
+For each Zone, there is at least one supervisor for that Zone, and it can be more than supervisor and A supervisor can be responsible for more than one Zone
+
+Zone properties
+
+id:unique
+
+name: zone name
+
+longitude:longitude zone center
+
+latitude: latitude zone center
+
+radius: zone area radius
+
+supervisors: the person responsible for the Zone
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image12.png|636x323px]]
+
+<span id="_Toc134119681" class="anchor"></span>Figure 12 Zones table in Platform
+
+* The fourth element is the supervisor
+
+He is the person responsible for the Zone or the number of Zones to be contacted in case of emergency or in the event of a fire.
+
+'''supervisor properties'''
+
+id:unique
+
+name: full name of supervisor
+
+position: position of supervisor
+
+mobile number:to call or sms supervisor in fire or sos alarm
+
+landline:to call supervisor in fire or sos alarm
+
+address: address of of supervisor
+
+E-mail:email of supervisor
+
+Zones: for which the supervisor is responsible
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image13.png|646x328px]]
+
+<span id="_Toc134119682" class="anchor"></span>Figure 13 supervisor table in Platform
+
+* The fifth element is the Fire Detection or regular message
+
+It contains the payload of Fire Detection and regular scenarios plus information about the message.
+
+'''message properties'''
+
+id:unique
+
+name of node:The name of the node device that sent the message
+
+longitude of node:from fire node table
+
+latitude of node:from fire node table
+
+hotspot name:from fire hotspot table
+
+longitude of hotspot:from fire hotspot table
+
+latitude of hotspot:from fire hotspot table
+
+datetime:The time and date the message was received Variable values with each payload
+
+port:Variable values with each payload to ( Port 1 SoS / 2 Regular Message)
+
+temperature:Variable values with each payload
+
+Humidity:Variable values with each payload
+
+barometer:Variable values with each payload
+
+Air_resistance:Variable values with each payload
+
+isfire:Variable values with each payload if value is true that mean fire is detected
+
+Battery:Variable values with each payload
+
+Spreading factor:Variable values with each payload (spreading factor provides a trade-off between communication speed and signal range)
+
+SNR:Variable values with each payload
+
+RSSI:Variable values with each payload
+
+Zone: from which zone sent the message from zone table
+
+supervisor name:which supervisor responsible for this message from supervisor table
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image14.png|646x186px]]
+
+<span id="_Toc134119683" class="anchor"></span>Figure 14 Fire Detection or regular message table in Platform
+
+* The Sixth element the emergency message (SOS)
+
+It contains the payload of an emergency scenario plus information about the message.
+
+'''emergency message properties'''
+
+id:unique
+
+name of node:The name of the node device that sent the message
+
+longitude of node:
+
+latitude of node:
+
+hotspot name:
+
+longitude of hotspot:
+
+latitude of hotspot:
+
+datetime:The time and date the message was received Variable values with each payload
+
+port:Variable values with each payload
+
+SOS:True if sos button pressed
+
+Spreading factor:Variable values with each payload
+
+SNR:Variable values with each payload
+
+RSSI:Variable values with each payload
+
+Zone:
+
+supervisor name:
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image8.png|646x108px]]
+
+<span id="_Toc134119684" class="anchor"></span>Figure 15 SOS Messages table in platform
+
+LoRaWAN
+
+LoRaWAN is a communication protocol used for sending small amounts of data wirelessly over long distances. It's often used in IoT (Internet of Things) applications, such as tracking sensors, smart agriculture, and smart cities.
+
+The LoRaWAN protocol works by using a network of &quot;gateways&quot; that receive data from &quot;end devices&quot; (i.e., sensors). The gateways then send the data to a server, which can be accessed by an application.
+
+One of the main benefits of LoRaWAN is its long range, which allows devices to communicate over several kilometers. It's also very energy efficient, which is important for devices that may be running on battery power.
+
+In addition, LoRaWAN uses a &quot;spread spectrum&quot; technique, which means that data is spread out over a wide frequency band, making it less susceptible to interference and noise.
+
+Overall, LoRaWAN is a simple, reliable, and cost-effective way to connect devices and gather data over long distances.
+
+'''Characteristics of LoRaWAN''' [4]
+
+LoRaWAN has the following primary characteristics:
+
+Long range (2-3 km urban, &gt;5 km suburban, &gt;50 km with visual line-of-sight)
+
+Long battery life (&gt;10 years)
+
+Low data rate (0.3 – 50 kbps)
+
+Operates in the unlicensed spectrum
+
+Geolocation support
+
+'''Architecture and Data Flows''' [4]
+
+There are four key components to the architecture of any LoRaWAN network:
+
+End Devices (Fire Alarm Node)
+
+Gateways (Hotspots)
+
+Network Server in my case '''Helium'''
+
+Application Server
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image15.png|646x364px]]
+
+<span id="_Toc134119685" class="anchor"></span>Figure 16 LoRaWAN End-to-End Data Flow
+
+'''Uplinks'''
+
+# Fire Alarm Node transmits a message that is received by all gateways within radio range
+# Gateways forward the message to the network server
+# Network server consolidates all messages and creates a single message that includes the received signal quality from each gateway
+# Network server then forwards the message to the appropriate application server, based on the Fire Alarm Node address
+# Application server decrypts payload data
+
+'''Downlinks'''
+
+# Application server encrypts payload and forwards it to the network server.
+# Network server selects the best gateway and then sends a response to it for transmission down to end device.
+
+LoRaWAN networks primarily, use the Aloha method for communication between end devices and their associated network servers. The Aloha method is a random-access protocol that allows simultaneous transmission of data by End Devices using the LoRaWAN protocol and is a simple communication technique where each individual End Devices have equal priority and operate independently.
+
+Using this Aloha method, end devices send data through a gateway to the network server only when one or more of their sensors notice a particular change in their environment or when some other event is triggered, such as a timer expiring. After the end device sends the uplink, it “listens” for a response message from the network for a short time after the uplink before going back to sleep.
+
+End devices spend most of their time asleep. During this time, they generally consume less than one microampere of energy. This power-saving approach ensures that applications can achieve a lifespan of 10 to 15 years on a very small battery.
+
+Next, packets broadcast by end devices are picked-up by one or more gateways within the network, as illustrated here:
+
+LoRaWAN Architecture Components: Gateways pick up packets sent by end devices
+
+Gateways are simply passages to the core network and typically do not require built-in intelligence to handle LoRaWAN traffic. This approach provides two primary advantages:
+
+Gateways can be very simple and use inexpensive hardware.
+
+Roaming from cell to cell is not required.
+
+End devices broadcast packets without making an assumption about which gateway will receive them. Additionally, multiple gateways can receive packets without any impact on their energy consumption. No hand-off procedure or synchronization is required.
+
+Additionally, gateways are embedded with a multi-channel and multi-data rate radio-frequency device that can scan and detect packets on any of the active channels and then demodulate the packets.
+
+Continuing to build on this diagram, we see that the Network Server is the central component of any LoRaWAN network. It carries all the intelligence required for managing the network and dispatching data to other servers.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image16.png|646x366px]]
+
+<span id="_Toc134119686" class="anchor"></span>Figure 17 Central Component of a LoRaWAN Network: the Network Server
+
+The network server is responsible for:
+
+'''Message Consolidation:''' Multiple copies of the same data packet may reach the network server via multiple gateways. The network server must keep track of these, analyze the quality of the packets received, and inform the network controller.
+
+'''Routing:''' For messages sent from the server to an end device (downlinks), the network server decides the best route for sending messages to a given end device. Typically, this decision is based on a link quality indication that is calculated based on the Received Signal Strength Indication (RSSI) and the Signal-to-Noise Ratio (SNR) of the previously delivered packets. However, for regions that have a duty cycle restriction the decision to use a specific gateway could be changed if the gateway has exhausted its transmit (TX) duty cycle, resulting in the next best gateway being used.
+
+'''Network Control:''' The link quality can also help the network server decide the best spreading factor (i.e., communication speed) for a given end device by implementing the Adaptive Data Rate (ADR) functionality, which is managed by the network controller. (For more information on ADR, see Understanding the LoRaWAN Adaptive Data Rate.)
+
+'''Network and Gateway Supervision''': Gateways typically connect to the network server via an encrypted Internet Protocol (IP) link. Similarly, the network usually has a gateway commission and supervision interface allowing network providers to manage their gateways, handle breakdown situations, monitor alarms, etc.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image15.png|646x364px]]
+
+<span id="_Toc134119687" class="anchor"></span>Figure 18 Complete Data Flow: Sensor data reaches the Application Server
+
+<span id="section-1"></span>
+== <br />
+ ==
+
+<span id="spreading-factors-airtime-and-adaptive-data-rate-4"></span>
+== ''Spreading Factors, Airtime, and Adaptive Data Rate'' [4] ==
+
+Spreading Factors in LoRaWAN refer to the different levels of signal spreading used in the communication between devices and gateways in a LoRaWAN network.
+
+Imagine the Spreading Factor as the size of the letters you use when writing a message. The smaller the letters, the more words you can fit on a page, and the faster you can write it. Similarly, a lower Spreading Factor allows for faster communication but shorter distances.
+
+On the other hand, the larger the letters, the fewer words you can fit on a page, and the longer it takes to write the message. A higher Spreading Factor allows for longer communication distances but at a slower speed.
+
+So, Spreading Factors in LoRaWAN help balance the communication speed and the distance the signal can travel, depending on the needs of the devices in the network.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image17.png|646x238px]]
+
+<span id="_Toc134119688" class="anchor"></span>Figure 19 Sending a10-byte data package -image sorce :Academy for LoRaWAN https://learn.semtech.com
+
+In Europe, the LoRaWAN network operates in the 868 MHz frequency band, and it uses six different spreading factors (SF) ranging from SF7 to SF12. Each spreading factor provides a trade-off between communication speed and signal range. Here are examples of how spreading factors affect communication in Europe:
+
+1. '''SF7''': This is the lowest spreading factor, providing the fastest communication speed but with the shortest range. It is suitable for devices that are close to the gateway and do not require long-range communication.
+
+2. '''SF9''': This is a mid-level spreading factor, providing a balance between communication speed and range. It is suitable for devices that are at a moderate distance from the gateway and need a mix of good range and reasonable data rates.
+
+3. '''SF12''': This is the highest spreading factor, providing the longest possible range but with the slowest communication speed. It is suitable for devices that are far away from the gateway and prioritize long-range communication over data speed.
+
+In Europe, these spreading factors can be used with different bandwidths (125 kHz, 250 kHz, or 500 kHz) and coding rates to fine-tune the communication performance and reliability based on the specific requirements of IoT devices and applications.
+
+A key feature of LoRaWAN is the capability of the network to automatically optimize the speed in which the devices send their data. This functionality is called Adaptive Data Rate (or ADR) and it essentially increases the capacity of LoRaWAN networks. ADR allows us to easily scale the network, simply by adding an extra gateway, a lot of nodes will automatically change their Spreading Factor (SF), resulting in less time on air per device, which adds more capacity to the network.
+
+<span id="activating-adaptive-data-rate-or-adr"></span>
+== Activating Adaptive Data Rate (or ADR) ==
+
+1- Activating Adaptive Data Rate from Arduino IDE
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image18.png|646x478px]]
+
+<span id="_Toc134119689" class="anchor"></span>Figure 20 Activating Adaptive Data Rate from Arduino IDE
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image19.png|452x109px]]
+
+<span id="_Toc134119690" class="anchor"></span>Figure 21 Adaptive Data Rate code line
+
+2- Activating Adaptive Data Rate from Helium Console (network Server side)
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image20.png|662x273px]]
+
+<span id="_Toc134119691" class="anchor"></span>Figure 22 Activating Adaptive Data Rate from Helium Console
+
+<span id="the-ism-band-and-lorawan-regional-parameters-4"></span>
+== The ISM Band and LoRaWAN Regional Parameters [4] ==
+
+One of the biggest advantages of LoRaWAN is that it uses unlicensed ISM bands around the world. This radio spectrum is reserved regionally for industrial, scientific, and medical (ISM) devices and LoRaWAN devices make use of this spectrum.
+
+This means that users don’t need to purchase expensive licenses to operate their devices or pay a network operator for the use of their licensed band.
+
+Anyone can operate a LoRaWAN device or network—anywhere in the world—provided they comply with the regulatory requirements for that region or territory.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image21.png|243x246px]]
+
+<span id="_Toc134119692" class="anchor"></span>Figure 23 ISM bands Region and Frequency
+
+Choosing a Europe region for Fire node from Arduino IDE
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image22.png|646x637px]]
+
+<span id="_Toc134119693" class="anchor"></span>Figure 24 Choosing a Europe region for Fire node from Arduino IDE
+
+<span id="section-2"></span>
+==  ==
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image23.png|646x100px]]
+
+<span id="_Toc134119694" class="anchor"></span>Figure 25 LoRaWan region line code
+
+'''Different classes of LoRa devices'''
+
+LoRa devices can be categorized into three different classes, named Class A, B, and C.
+
+Each class has its own set of features and capabilities, designed to meet different application requirements in a LoRaWAN network. In simple terms, these classes can be explained as follows:
+
+1. Class A: These are the most basic and energy efficient LoRa devices. Class A devices can send data (uplink) whenever they want but can only receive data (downlink) in two short time windows after they have sent data. This means that if a device needs to receive information from the network, it has to wait until it sends some data first. Class A devices are suitable for applications where devices only need to send data occasionally and have low power consumption requirements, such as sensors and trackers.
+
+2. Class B: These devices offer more opportunities for downlink communication compared to Class A devices. In addition to the two receiving windows after an uplink, Class B devices can also receive data at scheduled intervals. These devices synchronize with the network's time and open extra receive windows at the scheduled times, which allows them to receive data more frequently. Class B devices are suitable for applications that require more frequent communication with the network, while still maintaining good power efficiency, such as smart meters and industrial sensors.
+
+3. Class C: These devices offer the most flexibility in terms of downlink communication. Class C devices are always listening for downlink data, except when they are transmitting data. This means that they can receive data at any time, without having to wait for a scheduled window. Class C devices are suitable for applications that require continuous communication with the network, such as real-time monitoring and control systems.
+
+In summary, the LoRa device classes offer different levels of uplink and downlink communication capabilities and power consumption, i will focus only in Classes A i used in my Project '''Early forest fire Detection''' For an even greater understanding of the different classes of LoRa devices, read the following papers:
+
+* [https://lora-developers.semtech.com/documentation/tech-papers-and-guides/lorawan-class-a-devices “Class A” Devices: What You Need to Know] <ref>https://lora-developers.semtech.com/documentation/tech-papers-and-guides/lorawan-class-a-devices</ref>
+* [https://lora-developers.semtech.com/documentation/tech-papers-and-guides/lorawan-class-b-devices “Class B” Devices: What You Need to Know] <ref>https://lora-developers.semtech.com/documentation/tech-papers-and-guides/lorawan-class-b-devices</ref>
+* [https://lora-developers.semtech.com/documentation/tech-papers-and-guides/lorawan-class-c-devices “Class C” Devices: What You Need to Know] <ref>https://lora-developers.semtech.com/documentation/tech-papers-and-guides/lorawan-class-c-devices</ref>
+
+<span id="understanding-class-a-end-devices-4"></span>
+== '''Understanding Class, A End Devices''' [4] ==
+
+The LoRaWAN protocol relies on an Aloha-type network. In this type of network, end devices are allowed to transmit arbitrarily.
+
+The key characteristic of Class A is that communication is initiated only by the end device.
+
+Downlink messages from the network server are queued until the next time an uplink message is received from the end device and a receive window (Rx) is opened. This design is specifically geared toward applications that require downlink communication in response to an uplink, or that can schedule downlinks ahead of time with fairly loose latency requirements.
+
+<span id="receive-windows"></span>
+=== Receive Windows ===
+
+Following an uplink, a Class A end device opens a short receive window (Rx1) and, if no downlink is received during that period, it opens a second receive window (Rx2). The start time of Rx1 begins after a fixed amount of time following the end of the uplink transmission. Typically, this delay is one second, however this duration is configurable. Rx2 typically begins two seconds after the end of the uplink transmission, though this duration is also configurable. The following diagrams illustrate the different receive window state possibilities.[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image24.png|559x491px]]
+
+Activating Class, A using Arduino IDE
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image25.png|646x662px]]
+
+<span id="_Toc134119696" class="anchor"></span>Figure 27Activating Class, A using Arduino IDE
+
+'''The primary types of LoRaWAN networks are public networks, private networks, and hybrid networks.'''
+
+1. Public Networks: Public LoRaWAN networks are operated by network providers who maintain and manage the infrastructure, allowing users to access the network for a fee.
+
+2. Private Networks: Private LoRaWAN networks are owned and operated by individual organizations, providing exclusive access and control over the network infrastructure.
+
+3. Hybrid Networks: Hybrid LoRaWAN networks combine the benefits of both public and private networks. These networks allow organizations to leverage the wide coverage of public networks while maintaining control over specific devices and applications in their private network. This type of network is suitable for businesses that require flexibility, scalability, and a combination of public and private connectivity for their IoT deployments.
+
+'''Helium''' is a decentralized, blockchain-based LoRaWAN network that focuses on providing a secure and cost-effective solution for IoT devices. Helium's network is built and maintained by a community of users who deploy and manage their own gateways, known as Hotspots, which provide coverage for IoT devices. In return, users earn Helium tokens (HNT) for contributing to the network. This decentralized approach promotes more extensive network coverage and encourages the growth of the IoT ecosystem.
+
+{|
+|+ Table 1 Hardware List
+|width="50%"| TTN V3 Heatmap Kaiserslautern
+|width="50%"| Helium Network Heatmap Kaiserslautern
+|-
+| [[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image26.png|309x250px]]
+| [[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image27.png|309x249px]]
+|}
+
+<span id="_Toc134119697" class="anchor"></span>Figure 28 Comparison Heatmap Kaiserslautern between the TTN and Helium network
+
+image source: https://coveragemap.net/heatmap
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image28.png|623x639px]]
+
+<span id="_Toc134119698" class="anchor"></span>Figure 29 Fire Node circuit
+
+'''Hardware List'''
+
+{|
+|width="35%"| '''Label'''
+|width="29%"| '''Part Type'''
+|width="35%"| '''Properties'''
+|-
+| BME 680
+| Adafruit BME680
+| # Adafruit #3660
+|-
+| Heltec CubeCell
+| Heltec CubeCell
+| HTCC-AB01
+|-
+| Magnetic Induction Rest Switch
+| SWITCH-MOMENTARY-2
+| package reed_switch_plastic
+|-
+| Solar Panel 5.5 Volt
+| SOLAR-IXYS
+| variant -; package solarbit-12x1
+|-
+| SOS
+| Round Pushbutton
+| default state Normally Open;
+|}
+
+
+
+'''Helium Console'''
+
+1.We must go to the Helium Console website (console.helium.com) and create a new account.
+
+2. Create a new Organization: After logging in, click on the &quot;Organizations&quot; tab on the left side of the screen. Click on the &quot;New Organization&quot; button and fill in the required information. Click &quot;Create Organization&quot; to save your new organization.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image29.png|627x257px]]
+
+<span id="_Toc134119699" class="anchor"></span>Figure 30 Create a new Organization in helium Console
+
+3.Add a new Device: Click on the &quot;Devices&quot; tab on the left side of the screen. Click on the &quot;New Device&quot; button and fill in the required information, including the Device EUI, App EUI, and App Key. Make sure to select the correct Device Profile, Label, and Integration for your device. Click &quot;Create Device&quot; to save your new device.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image30.png|597x174px]][[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image31.png|504x187px|Graphical user interface, text, application, email Description automatically generated]]
+
+<span id="_Toc134119700" class="anchor"></span>Figure 31 Create a new Device in helium Console
+
+we must to copy Device Details to ( devEui appEui appKey ) in Arduino code
+
+4.Add a new Integration: Click on the &quot;Integrations&quot; tab on the left side of the screen. Click on the &quot;New Integration&quot; button and choose the type of integration you want to add ( MQTT). Fill in the required information and click &quot;Create Integration&quot; to save your new integration.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image32.png|646x165px]]
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image33.png|646x328px]]
+
+<span id="_Toc134119701" class="anchor"></span>Figure 32 adding MQTT server Details
+
+5.add Function to decode payload using Cayenne LPP
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image34.png|617x377px]]
+
+choosing Cayenne LPP
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image35.png|646x238px]]
+
+finally we connect fire node with MQTT server throw Decoder from Flows tab
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image36.png|646x170px]]
+
+<span id="_Toc134119702" class="anchor"></span>Figure 33 add Function to decode payload using Cayenne LPP
+
+'''Cloud Server'''
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image37.png|249x221px]]
+
+<span id="_Toc134119703" class="anchor"></span>Figure 34 Cloud Server infrastructure
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image38.png|646x76px]]
+
+<span id="_Toc134119704" class="anchor"></span>Figure 35 Data Transfer Flow
+
+we need Cloud Server to host:
+
+1. Node-RED development tool
+
+2.Mosquitto MQTT server
+
+3.SQL DB and Maria DB
+
+I chose Oracle Cloud Infrastructure because it provides a micro server with an '''Always Free''' [5] option.
+
+For more information about '''Always Free''' see the '''Reference'''
+
+I follow '''Todd Sharp''' to Create a VM Instance and install Mosquitto MQTT server and Node-RED development tool on it
+
+'''Todd Sharp''' is a developer advocate for Oracle focusing on Oracle Cloud.
+
+1.Install Node-RED development tool [6]
+
+Node-RED is a programming tool for wiring together hardware devices, APIs and online services in new and interesting ways.
+
+Node-RED is a flow-based programming tool, originally developed by IBM’s Emerging Technology Services team and now a part of the OpenJS Foundation.
+
+to install Mosquitto Node-RED to Oracle cloud I follow Oracle Developers Blog [7].
+
+after create instance we get public IP address to access it from internet it will be same for all MQTT and Node-RED
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image39.png|646x230px]]
+
+<span id="_Toc134119705" class="anchor"></span>Figure 36 get public IP address
+
+2.Mosquitto MQTT server
+
+Mosquitto is an open-source server that is easy to use and includes some helpful tools on the client-side that we can use to quickly publish and subscribe to a topic.
+
+to install Mosquitto MQTT to Oracle cloud I follow Brian Boucheron Tutorial [8]
+
+after install MQTT server we have create username and password add to MQTT Integration in Helium [[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image33.png|646x328px]]
+
+<span id="_Toc134119706" class="anchor"></span>Figure 37update MQTT connection details
+
+in field endpoint we must add mqtt://admin:passsword@130.61.189.104:1883
+
+which admin is MQTT server username and Password is MQTT server password '''130.61.189.104''' is a public IP address of instance (MQTT Server) 1883 MQTT PORT
+
+'''important:''' we have to open ports 1883(MQTT) and 1880(Node-RED) from Virtual cloud networks in oracle it also declared in blog post
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image40.png|646x322px]]
+
+<span id="_Toc134119707" class="anchor"></span>Figure 38 open ports 1883(MQTT) and 1880(Node-RED)
+
+3.SQL DB and Maria DB
+
+To deploy MariaDB on CentOS, I followed the steps outlined in a post from the official MariaDB Blog [9]
+
+'''user interface'''
+
+To design an effective user interface for this project, we'll break it down into the following pages and components:
+
+1. Dashboard:
+
+The dashboard will provide an overview of the entire system, including the number of active fire node devices, hotspots, zones, and supervisors. It will also display a map with real-time locations of fire nodes , and recent fire detection or SOS events.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image41.png|646x362px]]
+
+<span id="_Toc134119708" class="anchor"></span>Figure 39 user interface dashboard
+
+2. Fire Node Devices:
+
+This page will display a list of all fire nodes with their properties (Name, Longitude, Latitude, ZoneID, etc.). Users can add, edit or remove fire node devices.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image42.png|646x238px]]
+
+<span id="_Toc134119709" class="anchor"></span>Figure 40 Fire Node Devices Page
+
+3. Hotspots:
+
+This page will display a list of all hotspots with their properties (Name, Longitude, Latitude, etc.). Users can remove hotspots and view their connectivity status with the Helium Network.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image43.png|646x312px]]
+
+<span id="_Toc134119710" class="anchor"></span>Figure 41 User interface hotspots page
+
+4. Zones:
+
+This page will display a list of all zones with their properties (ID, Name, Longitude, Latitude, Radius, etc.). Users can add, edit or remove zones.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image44.png|646x237px]]
+
+<span id="_Toc134119711" class="anchor"></span>Figure 42 user interface Zone Page
+
+5. Supervisors:
+
+This page will display a list of all supervisors with their properties (ID, Name,Position, Mobile Number, Landline, Address, Email, etc.). Users can add, edit or remove supervisors, and assign them to one or more zones and assign supervisors to zones .
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image45.png|646x310px]]
+
+<span id="_Toc134119712" class="anchor"></span>Figure 43 Supervisors Page
+
+6. Fire Detection and Regular Messages:
+
+This page will display a list of all fire detection and regular messages with their properties (Node Name, Node Longitude, Node Latitude, Hotspot Name, Hotspot Longitude, Hotspot Latitude, DateTime, Port, Temperature, Humidity, Barometer, Air Resistance, Fire Status, Battery, Spreading Factor, SNR, RSSI, Zone, Supervisor Name, Supervisor Mobile Number, Supervisor Landline, Supervisor Email, etc.). Users can filter and sort messages by type, date, or any other property.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image46.png|646x142px]]
+
+<span id="_Toc134119713" class="anchor"></span>Figure 44 Messages Pages
+
+7. Emergency (SOS) Messages:
+
+This page will display a list of all SOS messages with their properties (Node Name, Node Longitude, Node Latitude, Hotspot Name, Hotspot Longitude, Hotspot Latitude, DateTime, Port, SOS Status, Spreading Factor, SNR, RSSI, Zone, Supervisor Name, Supervisor Mobile Number, Supervisor Landline, Supervisor Email, etc.). Users can filter and sort messages by date or any other property.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image47.png|646x101px]]
+
+<span id="_Toc134119714" class="anchor"></span>Figure 45 SOS Messages Page
+
+8. Alerts and Notifications:
+
+This section will allow users to receive custom alerts and notifications based on specific conditions, such as fire detection or SOS events. Users can choose to receive notifications via call , SMS, or in-app notifications.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image48.png|646x290px]]
+
+<span id="_Toc134119715" class="anchor"></span>Figure 46 Notifications sample
+
+Overall, the user interface should be clean, intuitive, and easy to navigate. It should provide users with quick access to the most important information and allow them to manage and monitor the fire detection system efficiently.
+
+'''Forest Fire Detection alarm system's SQL database'''
+
+Here's an overview of all tables and their relationships in the fire detection system's SQL database:
+
+I used open AI '''davinci-003''' to Translate natural language to SQL queries. [10]
+
+name DATABASE name firealarm
+
+1. zones:
+
+- id (INT, PRIMARY KEY, AUTO_INCREMENT)
+
+- name (VARCHAR) NOT NULL
+
+- longitude (DECIMAL )
+
+- latitude (DECIMAL)
+
+- radius (DECIMAL)
+
+2. fire_nodes:
+
+- dev_eui (VARCHAR, PRIMARY KEY)
+
+- name (VARCHAR)NOT NULL
+
+- longitude (DECIMAL)NOT NULL
+
+- latitude (DECIMAL)NOT NULL
+
+- zone_id (INT, FOREIGN KEY)
+
+Relationship: `zone_id` in the `fire_nodes` table is a foreign key referencing the `id` field in the `zones` table.
+
+3. hotspots:
+
+- name (VARCHAR, PRIMARY KEY)
+
+- longitude (DECIMAL)NOT NULL
+
+- latitude (DECIMAL)NOT NULL
+
+4. supervisors:
+
+- id (INT, PRIMARY KEY, AUTO_INCREMENT)
+
+- name (VARCHAR)NOT NULL
+
+- position (VARCHAR)
+
+- mobile_number (VARCHAR)NOT NULL
+
+- landline (VARCHAR)
+
+- address (VARCHAR)
+
+- email (VARCHAR)NOT NULL
+
+5. supervisor_zones:
+
+- supervisor_id (INT, FOREIGN KEY)
+
+- zone_id (INT, FOREIGN KEY)
+
+Relationships:
+
+- `supervisor_id` in the `supervisor_zones` table is a foreign key referencing the `id` field in the `supervisors` table.
+
+- `zone_id` in the `supervisor_zones` table is a foreign key referencing the `id` field in the `zones` table.
+
+6. fire_detection_regular_messages:
+
+- id (INT, PRIMARY KEY, AUTO_INCREMENT)
+
+- dev_eui (VARCHAR, FOREIGN KEY)
+
+- hotspot_name (VARCHAR, FOREIGN KEY)
+
+- datetime CURRENT_TIMESTAMP()
+
+- port (INT)
+
+- temperature (DECIMAL)
+
+- humidity (DECIMAL)
+
+- barometer (DECIMAL)
+
+- air_resistance (DECIMAL)
+
+- fire_status (BOOLEAN)
+
+- fire_validated (BOOLEAN)
+
+- battery (DECIMAL)
+
+- spreading_factor VARCHAR(60)
+
+- snr (DECIMAL)
+
+- rssi (DECIMAL)
+
+Relationships:
+
+- `dev_eui` in the `fire_detection_regular_messages` table is a foreign key referencing the `dev_eui` field in the `fire_nodes` table.
+
+- `hotspot_name` in the `fire_detection_regular_messages` table is a foreign key referencing the `name` field in the `hotspots` table.
+
+7. sos messages:
+
+- id (INT, PRIMARY KEY, AUTO_INCREMENT)
+
+- dev_eui (VARCHAR, FOREIGN KEY)
+
+- hotspot_name (VARCHAR, FOREIGN KEY)
+
+- datetime CURRENT_TIMESTAMP()
+
+- port (INT)
+
+- sos_status (BOOLEAN)
+
+- sos_validated (BOOLEAN)
+
+- spreading_factor VARCHAR(60)
+
+- snr (DECIMAL)
+
+- rssi (DECIMAL)
+
+Relationships:
+
+- `dev_eui` in the `sos_messages` table is a foreign key referencing the `dev_eui` field in the `fire_nodes` table.
+
+- `hotspot_name` in the `sos_messages` table is a foreign key referencing the `name` field in the `hotspots` table.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image50.png|907x639px]]
+
+<span id="_Toc134119716" class="anchor"></span>Figure 47 entity-relationship diagram
+
+SQL commands
+
+-- Create the firealarm database
+
+CREATE DATABASE IF NOT EXISTS firealarm;
+
+-- Use the firealarm database
+
+USE firealarm;
+
+-- Create the zones table
+
+CREATE TABLE IF NOT EXISTS zones (
+
+id INT AUTO_INCREMENT PRIMARY KEY,
+
+name VARCHAR(255) NOT NULL,
+
+longitude DECIMAL(10, 6),
+
+latitude DECIMAL(10, 6),
+
+radius DECIMAL(10, 6)
+
+);
+
+-- Create the fire_nodes table with added status column
+
+CREATE TABLE IF NOT EXISTS fire_nodes (
+
+dev_eui VARCHAR(255) PRIMARY KEY,
+
+name VARCHAR(255) NOT NULL,
+
+longitude DECIMAL(10, 6) NOT NULL,
+
+latitude DECIMAL(10, 6) NOT NULL,
+
+zone_id INT,
+
+status BOOLEAN DEFAULT false,
+
+FOREIGN KEY (zone_id) REFERENCES zones(id)
+
+);
+
+-- Create the hotspots table
+
+CREATE TABLE IF NOT EXISTS hotspots (
+
+name VARCHAR(255) PRIMARY KEY,
+
+longitude DECIMAL(10, 6) NOT NULL,
+
+latitude DECIMAL(10, 6) NOT NULL
+
+);
+
+-- Create the supervisors table
+
+CREATE TABLE IF NOT EXISTS supervisors (
+
+id INT AUTO_INCREMENT PRIMARY KEY,
+
+name VARCHAR(255) NOT NULL,
+
+position VARCHAR(255),
+
+mobile_number VARCHAR(255) NOT NULL,
+
+landline VARCHAR(255),
+
+address VARCHAR(255),
+
+email VARCHAR(255) NOT NULL
+
+);
+
+-- Create the supervisor_zones table
+
+CREATE TABLE IF NOT EXISTS supervisor_zones (
+
+supervisor_id INT,
+
+zone_id INT,
+
+FOREIGN KEY (supervisor_id) REFERENCES supervisors(id),
+
+FOREIGN KEY (zone_id) REFERENCES zones(id)
+
+);
+
+-- Create the fire_detection_regular_messages table
+
+CREATE TABLE IF NOT EXISTS fire_detection_regular_messages (
+
+id INT AUTO_INCREMENT PRIMARY KEY,
+
+dev_eui VARCHAR(255),
+
+hotspot_name VARCHAR(255),
+
+datetime TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+port INT,
+
+temperature DECIMAL(5, 2),
+
+humidity DECIMAL(5, 2),
+
+barometer DECIMAL(7, 2),
+
+air_resistance DECIMAL(7, 2),
+
+fire_status BOOLEAN,
+
+fire_validated BOOLEAN,
+
+battery DECIMAL(5, 2),
+
+spreading_factor VARCHAR(60),
+
+snr DECIMAL(5, 2),
+
+rssi DECIMAL(5, 2),
+
+FOREIGN KEY (dev_eui) REFERENCES fire_nodes(dev_eui),
+
+FOREIGN KEY (hotspot_name) REFERENCES hotspots(name)
+
+);
+
+-- Create the sos_messages table
+
+CREATE TABLE IF NOT EXISTS sos_messages (
+
+id INT AUTO_INCREMENT PRIMARY KEY,
+
+dev_eui VARCHAR(255),
+
+hotspot_name VARCHAR(255),
+
+datetime TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+port INT,
+
+sos_status BOOLEAN,
+
+sos_validated BOOLEAN,
+
+spreading_factor VARCHAR(60),
+
+snr DECIMAL(5, 2),
+
+rssi DECIMAL(5, 2),
+
+FOREIGN KEY (dev_eui) REFERENCES fire_nodes(dev_eui),
+
+FOREIGN KEY (hotspot_name) REFERENCES hotspots(name)
+
+);
+
+-- Create a new user 'admin' with password 'firealarm' and grant all privileges on firealarm database
+
+CREATE USER IF NOT EXISTS 'admin'@'%' IDENTIFIED BY 'firealarm';
+
+GRANT ALL PRIVILEGES ON firealarm.* TO 'admin'@'%';
+
+FLUSH PRIVILEGES;
+
+<span id="node-red"></span>
+=== Node-RED ===
+
+* 
+
+We will create a Node-RED interface for our fire detection project that receives data from the Helium Network, connects to the fire alarm database, displays fire nodes, and zones locations on a map, shows data in tables, displays sensor data in a dashboard, and sends SMS or calls to the supervisor when needed.
+
+1. Install necessary nodes:
+
+Before starting, we make sure to install the following nodes in Node-RED palette:
+
+- node-red-contrib-mqtt-broker (for MQTT Server) [[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image51.png|432x80px]]
+
+<span id="_Toc134119717" class="anchor"></span>Figure 48 MQTT node
+
+- node-red-contrib-stackhero-mysql (for Stackhero-MySQL)
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image52.png|165x83px]]
+
+<span id="_Toc134119718" class="anchor"></span>Figure 49 MYSQL node
+
+- node-red-contrib-web-worldmap (for World Map)
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image53.png|224x80px]]
+
+<span id="_Toc134119719" class="anchor"></span>Figure 50 MAP node
+
+- node-red-node-ui-table (for Table UI)
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image54.png|141x62px]]
+
+<span id="_Toc134119720" class="anchor"></span>Figure 51 Table Node
+
+- node-red-dashboard (for Dashboard UI widgets)
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image55.png|194x297px]]
+
+<span id="_Toc134119721" class="anchor"></span>Figure 52 Dashboard UI widgets Node
+
+- node-red-contrib-sms77 (for SMS77)
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image56.png|227x167px]]
+
+<span id="_Toc134119722" class="anchor"></span>Figure 53 SMS77 Node
+
+2. Set up MQTT Server node:
+
+we must configure it to receive data from the Helium Network. Set the topic to match the data format sent by the Helium Network.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image57.png|291x252px]]
+
+<span id="_Toc134119723" class="anchor"></span>Figure 54 MQTT Server node confgratios
+
+We have to add MQTT IP address (local host because node-red and MariaDB and MQTT are in same VM server ) and username and password
+
+3. Set up Stackhero-MySQL node:
+
+We must to configure it to connect to your '''firealarm''' database. Set the necessary credentials and connection details.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image58.png|365x389px]]
+
+<span id="_Toc134119724" class="anchor"></span>Figure 55 SQL Server node confgratios
+
+4. Set up SMS77 SMS node:
+
+Configure the node to send SMS or make calls to the supervisor. we have to create API KEY from [https://app.seven.io/developer <u>https://app.seven.io/developer</u>] before config the node
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image59.png|646x376px]]
+
+<span id="_Toc134119725" class="anchor"></span>Figure 56 SMS77 API Key
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image60.png|318x338px]]Then we add API key to SMS77 node.
+
+To design an effective user interface , i will break it down into the following components:
+
+1- '''main flow''' contains the following functions:
+
+* '''check nodes Status'''(online -offline)
+* '''MQTT to DB''' receive MQTT message and save it to DB
+* '''DB to Sub Flows''' show, update and add data between DB and subflows
+
+2- '''sub flows''' contains the following '''user interface''' '''pages'''
+
+Dashboard-Fire Nodes-Hotspots-Zones-Supervisors-Messages-(SOS) Messages
+
+and '''one function''' Alerts and Notifications
+
+<span id="main-flow"></span>
+===  '''main flow'''  ===
+
+'''1-first function to check node status'''
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image61.png|646x193px]]
+
+<span id="_Toc134119727" class="anchor"></span>Figure 58 check node status nodes
+
+It simply executes SQL query to DB interval every 2 hours to monitor the status of the node.
+
+&quot;SELECT dev_eui, MAX(datetime) AS last_datetime FROM fire_detection_regular_messages GROUP BY dev_eui HAVING TIMESTAMPDIFF(MINUTE, MAX(datetime), NOW()) &gt; 360;&quot;
+
+The query returns a list of `dev_eui` values along with their most recent `datetime` where the last recorded `datetime` is more than 6 hours ago.
+
+If all nodes are sends messages regularly The query returns a empty list
+
+then update the node status to 'offline' using js function
+
+&quot;UPDATE fire_nodes SET status = false WHERE dev_eui IN (:dev_eui_list);&quot;
+
+the node status will be updated to 'online' upon receiving new a message
+
+&quot;UPDATE fire_nodes SET status = true WHERE dev_eui = :dev_eui;&quot;
+
+'''2-MQTT to DB''' receive MQTT message and save it to DB
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image62.png|646x157px]]
+
+<span id="_Toc134119728" class="anchor"></span>Figure 59 MQTT to DB Block
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image63.png|438x75px]]
+
+<span id="_Toc134119729" class="anchor"></span>Figure 60 MQTT Node
+
+this node Receive from Helium Network using MQTT Server as JSON '''msg.payload'''
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image64.png|277x126px]]
+
+<span id="_Toc134119730" class="anchor"></span>Figure 61 Virtual node
+
+these nodes are virtual node for test system
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image65.png|389x60px]]
+
+<span id="_Toc134119731" class="anchor"></span>Figure 62 Split Node
+
+this nodes to separate between SOS Message and Regular Message depending on the port number
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image66.png|239x37px]]
+
+<span id="_Toc134119732" class="anchor"></span>Figure 63 function node to add Hotspots to DB
+
+var lon = msg.payload.hotspots[0].long;
+
+var lat = msg.payload.hotspots[0].lat ;
+
+var name = msg.payload.hotspots[0].name;
+
+msg.topic = `
+
+INSERT IGNORE INTO hotspots (name, latitude, longitude)
+
+VALUES (:name, :latitude, :longitude)
+
+`;
+
+msg.payload = {
+
+name: name, latitude: lat,longitude: lon,
+
+};
+
+return msg;
+
+Nota Bene : we used INSERT IGNORE to ignore adding hotspot if already in DB
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image67.png|275x42px]]
+
+<span id="_Toc134119733" class="anchor"></span>Figure 64 function node for regular message
+
+var dev_eui = msg.payload.dev_eui;
+
+var hotspot_name = msg.payload.hotspots[0].name;
+
+var port = msg.payload.port;
+
+var temperature = msg.payload.decoded.payload[1].value;
+
+var humidity = msg.payload.decoded.payload[2].value;
+
+var battery = (msg.payload.decoded.payload[3].value);
+
+var barometer = (msg.payload.decoded.payload[4].value);
+
+var air_resistance = (msg.payload.decoded.payload[5].value)/1000.00; //to KΩ
+
+var fire_status = (msg.payload.decoded.payload[6].value);
+
+var spreading_factor = (msg.payload.hotspots[0].spreading);
+
+var snr = (msg.payload.hotspots[0].snr);
+
+var rssi = (msg.payload.hotspots[0].rssi);
+
+msg.topic = `
+
+INSERT INTO fire_detection_regular_messages (dev_eui, hotspot_name, port, temperature, humidity, barometer, air_resistance, fire_status, fire_validated, battery, spreading_factor, snr, rssi)
+
+VALUES (:dev_eui, :hotspot_name, :port, :temperature, :humidity, :barometer, :air_resistance, :fire_status, :fire_validated, :battery, :spreading_factor, :snr, :rssi)
+
+`;
+
+msg.payload = {
+
+dev_eui: dev_eui,
+
+hotspot_name: hotspot_name,
+
+port: port,
+
+temperature: temperature,
+
+humidity: humidity,
+
+barometer: barometer,
+
+air_resistance: air_resistance,
+
+fire_status: fire_status,
+
+fire_validated: null,// for coming version to validate fire message
+
+battery: battery,
+
+spreading_factor: spreading_factor,
+
+snr: snr,
+
+rssi: rssi
+
+};
+
+return msg;
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image68.png|299x42px]]
+
+<span id="_Toc134119734" class="anchor"></span>Figure 65 function node for SOS message
+
+var sos_status = msg.payload.decoded.payload[0].value;
+
+var dev_eui = msg.payload.dev_eui;
+
+var hotspot_name = msg.payload.hotspots[0].name;
+
+var port = msg.payload.port;
+
+var spreading_factor = (msg.payload.hotspots[0].spreading);
+
+var snr = (msg.payload.hotspots[0].snr);
+
+var rssi = (msg.payload.hotspots[0].rssi);
+
+msg.topic = &quot;INSERT INTO sos_messages (dev_eui, hotspot_name, port,sos_status,sos_validated , spreading_factor, snr, rssi)&quot;
+
++&quot; VALUES (:dev_eui, :hotspot_name, :port, :sos_status, :sos_validated ,:spreading_factor, :snr, :rssi);&quot;
+
+msg.payload = {
+
+dev_eui: dev_eui,
+
+hotspot_name: hotspot_name,
+
+port: port,
+
+sos_status: sos_status,
+
+sos_validated: null,
+
+spreading_factor: spreading_factor,
+
+snr: snr,
+
+rssi: rssi
+
+};
+
+return msg;
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image69.png|629x54px]]
+
+<span id="_Toc134119735" class="anchor"></span>Figure 66 function node for cotact details
+
+it simply sends sql query to DB to provide the supervisor's contact details.
+
+&quot;SELECT z.name AS zone_name, fn.dev_eui, fn.name AS node_name, fn.latitude AS node_latitude, fn.longitude AS node_longitude,&quot;+
+
+&quot; s.name AS supervisor_name, s.mobile_number FROM zones z&quot;+
+
+&quot; JOIN fire_nodes fn ON z.id = fn.zone_id JOIN supervisor_zones sz ON z.id = sz.zone_id &quot;+
+
+&quot;JOIN supervisors s ON sz.supervisor_id = s.id WHERE fn.dev_eui = :dev_eui;&quot;
+
+This query returns a list of records containing information about the zone, fire node, and supervisor associated to send it to the alarm subflow .
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image70.png|646x60px]]
+
+<span id="_Toc134119736" class="anchor"></span>Figure 67function node for cotact details in fire alarm
+
+SQL query is executed to provide the supervisor's contact details
+
+if msg.payload.fire_status ===1
+
+&quot;SELECT z.name AS fire_zone_name, fn.dev_eui, fn.name AS node_name, fn.latitude AS node_latitude, fn.longitude AS node_longitude,&quot;+
+
+&quot; s.name AS supervisor_name, s.mobile_number FROM zones z&quot;+
+
+&quot; JOIN fire_nodes fn ON z.id = fn.zone_id JOIN supervisor_zones sz ON z.id = sz.zone_id &quot;+
+
+&quot;JOIN supervisors s ON sz.supervisor_id = s.id WHERE fn.dev_eui = :dev_eui;&quot;
+
+it is similar to SOS query different is it sends if msg.payload.fire_status ===1 and zone name is fire_zone_name to distinguish between SOS or Fire Alarm
+
+3-'''DB to Sub Flows''' show, update and add data between DB and sub flows
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image71.png|646x242px]]
+
+<span id="_Toc134119737" class="anchor"></span>Figure 68 Block Data exchange between DB and sub flows
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image72.png|472x124px]]
+
+<span id="_Toc134119738" class="anchor"></span>Figure 69 node to catch error message
+
+node to catch error message from DB and show it as message box it is useful through debugging
+
+<span id="subflows"></span>
+=== Subflows  ===
+
+<span id="fire-node-subflow"></span>
+==== 1- fire node subflow [[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image73.png|169x42px]]  ====
+
+<span id="section-3"></span>
+=== [[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image74.png|646x674px]] ===
+
+<span id="_Toc134119739" class="anchor"></span>Figure 70 fire node subflow
+
+<span id="section-4"></span>
+=== <br />
+ ===
+
+<span id="section-5"></span>
+===  ===
+
+* New and Refresh Data Buttons
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image75.png|646x122px]]
+
+<span id="_Toc134119740" class="anchor"></span>Figure 71 Block Buttons
+
+first block to contains new button[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image76.png|64x18px]] to show new node form
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image77.png|88x19px]] To fetch all fire nodes from the database
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image78.png|280x42px]]
+
+<span id="_Toc134119741" class="anchor"></span>Figure 72 function node to fetch all fire nodes from the database.
+
+SQL query is executed
+
+&quot;SELECT fire_nodes.dev_eui, fire_nodes.name, fire_nodes.longitude, fire_nodes.latitude, fire_nodes.status, fire_nodes.zone_id, zones.name AS zone_name FROM fire_nodes JOIN zones ON fire_nodes.zone_id = zones.id;&quot;
+
+* Display fire nodes from DB to table
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image79.png|646x172px]]
+
+<span id="_Toc134119742" class="anchor"></span>Figure 73 Block Display fire nodes from DB to table
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image80.png|69x23px]] Table node displays the data returned from the SQL query as a (data array). When the user clicks on a row, the selected row data is sent to the map, and an edit form is shown. An SQL query is executed to fetch data for the selected fire node from the database.
+
+SELECT fire_nodes.dev_eui, fire_nodes.name, fire_nodes.longitude, fire_nodes.latitude, fire_nodes.zone_id, zones.name AS zone_name FROM fire_nodes JOIN zones ON fire_nodes.zone_id = zones.id WHERE fire_nodes.dev_eui LIKE :dev_eui;&quot;
+
+* edit fire node and update table in DB
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image81.png|646x296px]]
+
+<span id="_Toc134119743" class="anchor"></span>Figure 74 edit fire node Block.
+
+The query returns a payload that will be used to populate the 'dev_eui', 'name', 'latitude', and 'longitude' text input fields, as well as the 'zone' dropdown select box. If the user presses the 'Save' button, the updated fire node data will be saved to the 'fire_nodes' table in the database using the following SQL query:
+
+<blockquote>&quot;UPDATE fire_nodes SET name = :name, latitude = :latitude, longitude = :longitude, zone_id = :zone_id WHERE dev_eui = :dev_eui;&quot;
+</blockquote>
+If the user presses the 'Delete' button, a message box will appear to confirm the deletion of the fire node. If the user selects 'Yes', an SQL query will be executed to delete the fire node from the database:
+
+DELETE FROM fire_nodes WHERE dev_eui LIKE :dev_eui;&quot;
+
+* add new fire node to DB
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image82.png|646x264px]]
+
+<span id="_Toc134119744" class="anchor"></span>Figure 75 add new fire node Block
+
+In this case, the process is similar to the edit block, but without injecting any data into the text input fields. When the user presses the 'Save' button, an SQL query will be executed to save the new data to the appropriate table in the database.
+
+&quot;INSERT INTO fire_nodes (dev_eui, name, latitude, longitude, zone_id) VALUES (:dev_eui, :name, :latitude, :longitude, :zone_id);&quot;
+
+* notifications block
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image83.png|646x146px]]
+
+<span id="_Toc134119745" class="anchor"></span>Figure 76 notifications block
+
+This block is to display the response from the database node, indicating whether the data was updated successfully or if there was an error message.
+
+* subflow input and output
+
+every subflow have input and output to receive payloads from main flow and send payloads to it
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image84.png|162x195px]][[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image85.png|129x217px]]
+
+<span id="_Toc134119746" class="anchor"></span>Figure 77 input output Subflow
+
+and switch node to filter SQL query response to specific block.
+
+'''Nota Bene:''' SQL queries are saved as object variable in the Node-RED flow context
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image86.png|646x138px]]
+
+<span id="zones-subflow"></span>
+==== 2- Zones Subflow [[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image87.png|166x45px]]  ====
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image88.png|646x565px]]
+
+<span id="_Toc134119747" class="anchor"></span>Figure 78 Zones Subflow
+
+* get all zones from DB and set value to global context (variable)
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image89.png|646x208px]]
+
+<span id="_Toc134119748" class="anchor"></span>Figure 79 Block get all zones from DB
+
+Similar to the fire node Subflow, an SQL query will be executed to fetch all Zones from the database. After retrieving the Zones, their values will be stored in a global context variable. This variable will be used to populate the options for the Zones dropdown select box throughout the entire web application.
+
+Here's the SQL query to get all Zones:
+
+&quot;SELECT * FROM zones;&quot;
+
+JS function to set zones values in global context (variable)
+
+const payload = msg.payload;
+
+const options = payload.map((/** @type {{ name: any; id: any; }} */ item) =&gt; ({
+
+[item.name]: item.id
+
+}));
+
+global.set(&quot;zonelist&quot;, options)
+
+return msg;
+
+* notifications block
+
+<blockquote>it have the same function in fire node
+</blockquote>
+* Edit Zones and update data in DB
+
+<blockquote>[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image90.png|646x272px]]
+</blockquote>
+<span id="_Toc134119749" class="anchor"></span>Figure 80 Edit Zones Block
+
+When the user clicks on a row, the selected row data will be sent to the map and an edit form will be displayed. An SQL query will be executed to fetch data for the selected zone from the database. The query will return the payload, which will be used to populate the 'name', 'latitude', 'longitude', and 'radius' text input fields in the edit form. If the user presses the 'Save' button, the updated fire node data will be saved to the 'zones' table in the database.
+
+&quot;UPDATE zones SET name = :name, latitude = :latitude, longitude = :longitude, radius = :radius WHERE id = :id;&quot;
+
+* add new Zone to DB
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image91.png|646x234px]]
+
+<span id="_Toc134119750" class="anchor"></span>Figure 81 add new Zone Block
+
+When the user presses the 'Save' button, an SQL query will be executed to save the new data to the appropriate table in the database.
+
+INSERT INTO zones ( name, latitude, longitude, radius) VALUES ( :name, :latitude, :longitude, :radius);&quot;
+
+<span id="hotspots-subflow"></span>
+==== 3- Hotspots Subflow [[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image92.png|168x44px]]  ====
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image93.png|646x248px]]
+
+<span id="_Toc134119751" class="anchor"></span>Figure 82 Hotspots Subflow
+
+In the hotspot subflow, there are two main functions:
+
+1. Display hotspot details in a table and show the hotspot location on the map. To achieve this, execute the following SQL query:
+
+SELECT * FROM hotspots WHERE name LIKE :name;
+
+2. Delete all hotspots from the database. To perform this action, execute the following SQL query:
+
+DELETE FROM hotspots;
+
+Nota Bene: It is important to remember that hotspots cannot be deleted until all associated messages are removed. This is because the hotspot names serve as foreign keys in both the 'messages' table and the 'sos_messages' table in the database.
+
+<span id="supervisors-subflow"></span>
+==== 4- Supervisors Subflow [[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image94.png|172x51px]] ====
+
+<span id="section-6"></span>
+====   ====
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image95.png|646x674px]]
+
+<span id="_Toc134119752" class="anchor"></span>Figure 83 Supervisors Subflow
+
+* '''Assigning supervisors to zones'''
+
+In the Supervisors subflow, we have the same basic functions as in other Subflow, such as add, edit, and delete. However, there is an additional important function: &quot;Assigning supervisors to zones.&quot;
+
+Referring back to the SQL relationship Diagram, this function helps establish the connection between supervisors and zones, ensuring that each zone has an assigned supervisor for proper management and monitoring.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image96.png|646x184px]]
+
+<span id="_Toc134119753" class="anchor"></span>Figure 84 supervisors - zones SQL relationship Diagram
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image97.png|288x561px]]
+
+In the user interface, there is a form for &quot;Assigning supervisors to zones&quot; which includes a multi-choice dropdown box to assign multiple zones to the same supervisor. When the user selects a zone, the `flow.edit.zone` array variable value is updated.
+
+Upon clicking the 'Assign' button, a JavaScript function is triggered to update the `supervisor_zones` table in the database, reflecting the new assignments between supervisors and zones.
+
+var edit = flow.get('edit');
+
+var sql = flow.get(&quot;sql&quot;);
+
+var zone_id_array = edit.zone;
+
+var messegs = [];
+
+zone_id_array.forEach(function (item) {
+
+var zone_id = item ;
+
+var msg1 = { payload: { id: edit.id, zone_id: zone_id }, topic: sql.addsup_zone}
+
+messegs.push(msg1);
+
+});
+
+return [messegs];
+
+To achieve this, execute the following SQL query:
+
+&quot;INSERT INTO supervisor_zones (supervisor_id, zone_id) VALUES (:id, :zone_id);&quot;
+
+There is also a table to display the currently assigned zones for each supervisor. To fetch the assigned zones for a specific supervisor, execute the following SQL query:
+
+&quot;SELECT zones.id, zones.name FROM supervisor_zones JOIN zones ON supervisor_zones.zone_id = zones.id WHERE supervisor_zones.supervisor_id = :id;&quot;
+
+This query will return the zone details associated with the given supervisor.
+
+<span id="section-7"></span>
+====  ====
+
+<span id="message-subflow"></span>
+==== 5- Message Subflow [[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image98.png|169x45px]] ====
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image99.png|646x229px]]
+
+<span id="_Toc134119755" class="anchor"></span>Figure 86 Message Subflow
+
+The main function of this Subflow is to display messages within a specific time range and filtered by zone. To achieve this, we have three variables: 'from date', 'to date', and 'zone'. Additionally, there is a function to validate that the date range is correct, and a zone is selected.
+
+Once the date range and zone are validated, the messages can be fetched and displayed based on the specified criteria.
+
+JS function:
+
+var sql =flow.get(&quot;sql&quot;);
+
+var datefilter = flow.get(&quot;datefilter&quot;);
+
+var zone_id = datefilter.zone;
+
+var start = datefilter.start;
+
+var end = datefilter.end;
+
+if (start &lt; end &amp;&amp; zone_id !== undefined &amp;&amp; zone_id !== null &amp;&amp; zone_id !== &quot;&quot; ) {
+
+msg.topic = sql.reqbydate;
+
+msg.payload = {
+
+zone_id: zone_id,
+
+start: start,
+
+end: end
+
+};
+
+return [msg, null];
+
+}
+
+else msg.payload =&quot;wrong date range or zone not selected&quot;;
+
+return [null, msg];
+
+if date range and zone are validated execute the following SQL query :
+
+&quot;SELECT fd.id, fd.datetime, fd.dev_eui, fd.hotspot_name, fd.port, fd.temperature, fd.humidity, fd.barometer, fd.air_resistance, fd.fire_status, fd.fire_validated, fd.battery, fd.spreading_factor, fd.snr, fd.rssi, fn.name AS node_name, fn.latitude AS node_latitude, fn.longitude AS node_longitude, hs.latitude AS hotspot_latitude, hs.longitude AS hotspot_longitude, s.name AS supervisor_name, s.mobile_number, z.name AS zone_name FROM fire_detection_regular_messages AS fd JOIN fire_nodes AS fn ON fd.dev_eui = fn.dev_eui JOIN hotspots AS hs ON fd.hotspot_name = hs.name JOIN supervisor_zones AS sz ON fn.zone_id = sz.zone_id JOIN supervisors AS s ON sz.supervisor_id = s.id JOIN zones AS z ON fn.zone_id = z.id WHERE fd.datetime BETWEEN :start AND :end AND z.id = :zone_id ORDER BY fd.datetime DESC; &quot;
+
+Nota Bene: The concept of an SOS Message is like that of a regular Message, but it is specifically designed for emergency situations or alerts.
+
+<span id="alarm-subflow"></span>
+==== 5- Alarm Subflow [[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image100.png|169x53px]] ====
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image101.png|646x290px]]
+
+<span id="_Toc134119756" class="anchor"></span>Figure 87 Alarm Subflow
+
+The main function of this subflow is to send custom alerts and notifications based on specific conditions, such as fire detection or SOS events. it can be notifications via call , SMS, or in-app notifications (box message and Audio notifications ).
+
+js function to send sms to supervisors using SMS77 SMS node
+
+msg.zone_name = msg.payload.zone_name;
+
+msg.node_name = msg.payload.node_name;
+
+msg.node_latitude = msg.payload.node_latitude;
+
+msg.node_longitude = msg.payload.node_longitude;
+
+msg.supervisor_name = msg.payload.supervisor_name;
+
+msg.mobile_number = msg.payload.mobile_number;
+
+// Create the Google Maps link from node_latitude and node_longitude
+
+var googleMapsLink = &quot;https://maps.google.com/?q=&quot; + msg.node_latitude + &quot;,&quot; + msg.node_longitude;
+
+// Create the message payload
+
+msg.payload = &quot;Alarm! &quot; + msg.supervisor_name + &quot;: there is an SOS signal in &quot; + msg.zone_name + &quot;, &quot; + msg.node_name + &quot;: &quot; + googleMapsLink;
+
+// Set the message topic
+
+msg.topic = msg.mobile_number;
+
+// Return the message object
+
+return msg;
+
+<span id="dashboard-subflow"></span>
+==== 6- Dashboard Subflow [[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image102.png|171x53px]] ====
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image103.png|646x305px]]
+
+<span id="_Toc134119757" class="anchor"></span>Figure 88 Dashboard Subflow
+
+The dashboard provides an overview of the entire system, including the number of active fire node devices, hotspots, zones, and supervisors. It also displays a map with real-time locations of fire nodes, as well as recent fire detection or SOS events.
+
+The dashboard does not add any new data to the database. Its primary function is to monitor the system state and report the percentage of working nodes. To achieve this, execute the appropriate SQL queries to fetch the required data and display it on the dashboard.
+
+Nota Bene : I used open AI davinci-003 to Translate natural language to SQL queries.
+
+&quot;SELECT (SUM(CASE WHEN status = 1 THEN 1 ELSE 0 END) * 100.0 / COUNT(*)) AS true_percentage FROM fire_nodes;&quot;
+
+This SQL query calculates the percentage of active fire nodes (with a status of 1(online)) in the `fire_nodes` table.
+
+The query returns a single value, `true_percentage`, which represents the percentage of active fire nodes in the system.
+
+Domain name and SSL
+
+To access Node-Red development tool and Dashboard from internet securely.
+
+My classmates Artem and Daniel recommended me Cloudflare Tunnel. Cloudflare would help me expose a service running in an internal network using Tunnel while providing a security solution on top of it to keep it secure.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image104.png|587x105px]]
+
+<span id="_Toc134119758" class="anchor"></span>Figure 89 Cloudflare Diagramm
+
+first step I installed Cloudflare connector in CentOS hosted by oracle Virtual machine.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image105.png|316x106px]]
+
+Then create a public host name and connect it to local Node-Red IP address and Port.
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image106.png|420x244px|Graphical user interface, text Description automatically generated]]
+
+<span id="_Toc134119759" class="anchor"></span>Figure 90 create a public host name
+
+Now we can access Node-Red development tool and Dashboard securely from
+
+Node-Red: Https://admin.adad-alarm.com
+
+Dashboard: Https://admin.adad-alarm.com/ui
+
+It will be recommended to close Node-Red Port 1880 from Oracle Virtual cloud networks
+
+<span id="testing-and-results"></span>
+== Testing and Results ==
+
+1- Fire detection: The fire detection test was successfully passed, proving the system's effectiveness in detecting fires even smoke and gases. However, some challenges were encountered during sensor calibration to obtain accurate temperature and humidity readings, which may require further optimization.
+
+2- Send an emergency message: The emergency messaging system has shown to work effectively, with messages being sent to supervisor and received promptly from Fire node during testing. This ensures that appropriate actions can be taken as soon as a potential danger is detected.
+
+3- Supervisors Alert System Test (Call-SMS): The Supervisors Alert System, including call and SMS notifications, was successfully tested. Supervisors were contacted promptly.
+
+4- Sending measurement data regularly: The system successfully transmitted measurement data at regular intervals throughout the testing phase.
+
+5- Monitoring the process of charging and discharging the battery: Although the charging and discharging process of the battery was slower than expected, the test was still successfully completed. This aspect may require further optimization to improve the system's overall performance.
+
+However, it is recommended to perform long-term testing to further ensure the system's performance in real-world situations.
+
+Conclusion
+
+This project has created a new forest fire detection system using the Helium LoRa network. The system helps find fires early, allowing firefighters to act quickly and reduce damage.
+
+Key achievements include:
+
+1. Designing a new detector: The project made a special detector using advanced sensors to measure humidity, temperature, and smoke, helping find fires within 30 minutes.
+
+2. Using LoRa network: The detectors send information through the Helium LoRa network, which is great for forests because it uses low power and can work over long distances.
+
+3. Real-time data: The system allows people to see and analyze the data in real-time using Node-RED and MQTT Protocol, with the data stored in an SQL Database.
+
+4. Early fire detection: This system gives firefighters important information and time to stop fires before they spread too much.
+
+Overall, this project has made a helpful new way to detect forest fires early and has opened new possibilities for future improvements in fighting forest fires effectively.
+
+Possible future improvements for this project:
+
+1. Exporting data: Add a way to export data to Excel for easy analysis and sharing with Machine learning platforms.
+
+2. Checking for false alarms: Create a way to check if fire and SOS alarms are real or false, to make the system more accurate and trustworthy.
+
+3. Better communication: Improve the detector system by using a LoRa mesh network, which can help with sending data in difficult locations.
+
+These improvements could make the project even better at finding forest fires early and helping firefighters stop them quickly.
+
+<span id="references"></span>
+= References =
+
+{|
+!width="4%"| [1]
+!width="95%"| Allen, &quot;Heltec Automation,&quot; Heltec Automation, 2023. [Online]. Available: https://heltec.org/project/htcc-ab01-v2/.
+|-
+| [2]
+| Bosch, Bosch Sensortec, [Online]. Available: https://www.bosch-sensortec.com/products/environmental-sensors/gas-sensors/bme688/.
+|-
+| [3]
+| &quot;SENSECAP M1 Lorawan Indoor Gateway - EU868,&quot; Seeed Studio, 23 May 2023. [Online]. Available: https://www.seeedstudio.com/SenseCAP-M1-LoRaWAN-Indoor-Gateway-EU868-p-5022.html.
+|-
+| [4]
+| semtech, &quot;learn.semtech.com,&quot; semtech, [Online]. Available: https://learn.semtech.com/course/index.php?categoryid=2.
+|-
+| [5]
+| &quot;Always free resources,&quot; oracle, [Online]. Available: https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm.
+|-
+| [6]
+| O. F. &amp;. Contributors, &quot;About,&quot; Node-RED, [Online]. Available: https://nodered.org/about/#history.
+|-
+| [7]
+| T. Sharp, &quot;Installing Node-RED In An Always Free VM On Oracle Cloud,&quot; 16 October 2019. [Online]. Available: https://blogs.oracle.com/developers/post/installing-node-red-in-an-always-free-vm-on-oracle-cloud.
+|-
+| [8]
+| B. Boucheron, &quot;How To Install and Secure the Mosquitto MQTT Messaging Broker on CentOS 7,&quot; 24 January 2017. [Online]. Available: https://www.digitalocean.com/community/tutorials/how-to-install-and-secure-the-mosquitto-mqtt-messaging-broker-on-centos-7.
+|-
+| [9]
+| M. D. Team, &quot;How to install MariaDB on CentOS 7 / RHEL 7,&quot; 20 February 20. [Online]. Available: https://mariadb.com/resources/blog/installing-mariadb-10-on-centos-7-rhel-7/.
+|-
+| [10]
+| OpenAI, &quot;SQL translate,&quot; OpenAI, [Online]. Available: https://platform.openai.com/examples/default-sql-translate.
+|}
+
+'''Arduino code'''
+
+1-main file firealarm.ino
+
+The header files included are for the required libraries and modules like LoRaWAN_APP, CayenneLPP, BME sensor, and LORA radio module.
+
+CayenneLPP format is a quite well-optimized way to send sensor data over low bit rate connection, like LoRa.
+
+#include &quot;LoRaWan_APP.h&quot;
+
+#include &lt;CayenneLPP.h&gt;
+
+#include &quot;BME.h&quot;
+
+#include &quot;LORA.h&quot;
+
+#define INT_GPIO USER_KEY // emergency button, also known as the SOS button
+
+bool wake = false; //variable is used to indicate if the device wake up from SOS Button
+
+int counter = 3; //A counter used to send measurements to the hotspot every 4 measurements
+
+bool isfire = false; // variable used to indicate a fire is detected or not.
+
+unsigned int fire_Air_Quality = 15000; // which is the threshold for air resistance when fire is detected.
+
+prepares the payload of the frame to be transmitted over the LoRaWAN network.
+
+There are two cases for preparing the payload, based on the value of `port`:
+
+1. Case 1 (port = 1): This case is for sending an SOS signal. The payload contains a switch value set to true, which indicates an SOS signal. The variable `isTxConfirmed` is set to true .
+
+2. Case 2 (port = 2): This case is for sending environmental data collected from the BME sensor. The function `getBMEdata()` is called to get the temperature, humidity, pressure, and air resistance values. The payload is then reset using `lpp.reset()`.
+
+/* Prepares the payload of the frame */
+
+static bool prepareTxFrame(uint8_t port) {
+
+CayenneLPP lpp(LORAWAN_APP_DATA_MAX_SIZE); // initialize a Cayenne Low Power Payload object
+
+switch (port) {
+
+case 1:
+
+lpp.addSwitch(1, true); //SOS signal
+
+isTxConfirmed = true;
+
+Serial.println(&quot;SoS paket&quot;);
+
+break;
+
+case 2:
+
+//get the temperature, humidity, pressure, and air resistance values
+
+getBMEdata();
+
+lpp.reset(); // Reset the buffer
+
+lpp.addTemperature(1, (temp / 100.00) - 5.20) // -5.20 C° grad temp offset
+
+// Humidity milli-pct +10% offset
+
+lpp.addRelativeHumidity(1, (humidity / 1000.00) + 10);
+
+//map BatteryLevel to %
+
+lpp.addPower(1, map(BoardGetBatteryLevel(), 1, 254, 0, 100));
+
+//Pressure Pascals
+
+lpp.adDBarometricPressure(1, pressure / 100.00); lpp.addFrequency(1, gas); //Air resistance Ω
+
+//Fire Detection scenario
+
+//if Air_resistance is less than fire Airqualty .fire Property will be True and the node sends payload to Helium Network directly.
+
+isfire = (gas &lt; fire_Air_Quality);
+
+if (isfire) {
+
+turnOnRGB(0xF1C232, 1000); //RGB led red for 1 Second
+
+isTxConfirmed = true; //Sending the payload is confirmed
+
+} else {
+
+isTxConfirmed = false;
+
+}
+
+lpp.addSwitch(1, isfire); //Fire signal
+
+break;
+
+}
+
+lpp.getBuffer(),
+
+appDataSize = lpp.getSize();
+
+memcpy(appData, lpp.getBuffer(), appDataSize);
+
+byte* buffer = lpp.getBuffer(); // Get the buffer
+
+return true;
+
+}
+
+function called if Interrupt Button pressed (SOS)
+
+void onWakeUp() {
+
+delay(10);
+
+if (digitalRead(INT_GPIO) == HIGH) {
+
+wake = true; // Sos scenario
+
+}
+
+}
+
+void setup() {
+
+Serial.begin(115200);
+
+BMEstart(); //BME Sensor start
+
+deviceState = DEVICE_STATE_INIT;
+
+//If the device has already joined the network before going to sleep, it can skip the join procedure to save time and power.
+
+LoRaWAN.ifskipjoin();
+
+wake = false;
+
+pinMode(INT_GPIO, INPUT);
+
+attachInterrupt(INT_GPIO, onWakeUp, RISING);
+
+}
+
+void loop() {
+
+switch (deviceState) {
+
+case DEVICE_STATE_INIT:
+
+{
+
+LoRaWAN.init(loraWanClass, loraWanRegion);
+
+deviceState = DEVICE_STATE_JOIN;
+
+break;
+
+}
+
+case DEVICE_STATE_JOIN:
+
+{
+
+LoRaWAN.join();
+
+break;
+
+}
+
+case DEVICE_STATE_SEND:
+
+{
+
+appPort = 2;
+
+counter++;
+
+prepareTxFrame(appPort);
+
+if (counter == 4 || isfire) {
+
+if (isfire) Serial.println(&quot;Fire Detection scenario Paket&quot;);
+
+else Serial.println(&quot;Regular scenario Data Paket&quot;);
+
+LoRaWAN.send();
+
+counter = 0; // reset the counter
+
+}
+
+wake = false;
+
+deviceState = DEVICE_STATE_CYCLE;
+
+break;
+
+}
+
+case DEVICE_STATE_CYCLE:
+
+{
+
+// Schedule next packet transmission
+
+txDutyCycleTime = appTxDutyCycle + randr(0, APP_TX_DUTYCYCLE_RND);
+
+LoRaWAN.cycle(txDutyCycleTime);
+
+deviceState = DEVICE_STATE_SLEEP;
+
+break;
+
+}
+
+case DEVICE_STATE_SLEEP:
+
+{
+
+if (wake) {
+
+appPort = 1;
+
+if (IsLoRaMacNetworkJoined) {
+
+if (prepareTxFrame(appPort)) {
+
+LoRaWAN.send();
+
+}
+
+}
+
+wake = false;
+
+appPort = 2;
+
+}
+
+LoRaWAN.sleep();
+
+break;
+
+}
+
+default:
+
+{
+
+deviceState = DEVICE_STATE_INIT;
+
+break;
+
+}
+
+}
+
+}
+
+2- BME sensor code BME.h file
+
+#include &quot;Zanshin_BME680.h&quot; // Include the BME680 Sensor library
+
+BME680_Class BME680; // initialize a BME680 object
+
+int32_t temp, humidity, pressure, gas;
+
+void BMEstart() {
+
+BME680.begin(I2C_STANDARD_MODE); // Start BME680 using I2C, use first device found
+
+//Set Oversampling
+
+BME680.setOversampling(TemperatureSensor, Oversample16);
+
+BME680.setOversampling(HumiditySensor, Oversample16); BME680.setOversampling(PressureSensor, Oversample16);
+
+// Set IIR (Infinite impulse response) Filter
+
+BME680.setIIRFilter(IIR4);
+
+// Gas heating temperature and time
+
+BME680.setGas(320, 150);
+
+}
+
+void getBMEdata() {
+
+turnOnRGB(0xFFFF00, 0); // RGB LED yellow ON
+
+Serial.println(&quot;start&quot;);
+
+for (int i = 0; i &lt; 25; i++) {
+
+BME680.getSensorData(temp, humidity, pressure, gas);
+
+}
+
+Serial.println(&quot;end&quot;);
+
+turnOffRGB();// RGB LED yellow OFF
+
+}
+
+3- LoRa WAN file LORA.h
+
+/* OTAA para Helium */
+
+uint8_t devEui[] = { 0x60, 0x81, 0xF9, 0x51, 0x06, 0x02, 0x08, 0x18 };
+
+uint8_t appEui[] = { 0x60, 0x81, 0xF9, 0xCF, 0x5E, 0x73, 0x9A, 0xAF };
+
+uint8_t appKey[] = { 0x0A, 0x39, 0x81, 0x01, 0xB8, 0x29, 0x03, 0x08, 0x4F, 0x27, 0x4A, 0x35, 0x97, 0x73, 0x8E, 0x51 };
+
+/* ABP para not used in my case */
+
+uint8_t nwkSKey[16];
+
+uint8_t appSKey[16] ;
+
+uint32_t devAddr;
+
+/*LoraWan channelsmask, default channels 0-7*/
+
+uint16_t userChannelsMask[6] = { 0x00FF, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000 };
+
+/*LoraWan region, select in arduino IDE tools*/
+
+LoRaMacRegion_t loraWanRegion = ACTIVE_REGION;
+
+/*LoraWan Class, Class A and Class C are supported*/
+
+DeviceClass_t loraWanClass = LORAWAN_CLASS;
+
+/*wake up every 450 sec(7.5 min) and take measurement */
+
+uint32_t appTxDutyCycle = (7.5 * 60 * 1000);
+
+/*OTAA or ABP*/
+
+bool overTheAirActivation = LORAWAN_NETMODE;
+
+/*ADR enable*/
+
+bool loraWanAdr = LORAWAN_ADR;
+
+/* set LORAWAN_Net_Reserve ON, the node could save the network info to flash, when node reset not need to join again */
+
+bool keepNet = LORAWAN_NET_RESERVE;
+
+/* Indicates if the node is sending confirmed or unconfirmed messages */
+
+bool isTxConfirmed = true;
+
+/* Application port */
+
+uint8_t appPort = 2; // default scenario (Regular scenario Data Paket )
+
+/*!
+
+* Number of trials to transmit the frame, if the LoRaMAC layer did not
+
+* receive an acknowledgment.
+
+*/
+
+uint8_t confirmedNbTrials = 3;
+
+'''Appendices'''
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image107.png|888x611px|Graphical user interface, application Description automatically generated]]
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image108.png|922x652px|Diagram, schematic Description automatically generated]]
+
+[[File:vertopal_5bb22e79c9c547b298e0bbf14514f731/media/image109.png|875x619px|Diagram Description automatically generated]]
+
+<references />
